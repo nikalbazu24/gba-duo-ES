@@ -88,6 +88,27 @@ object PackCatalog {
     }
 
     /**
+     * The one pack worth offering for a ROM titled [romTitle]: among the packs for its game code, the one whose game
+     * title words (other than "Pokémon") all appear in the ROM's title, else the only candidate. Hacks share their base
+     * game's code, so "Pokemon Unbound" gets the Unbound pack and a hack no pack names gets none.
+     */
+    fun bestForTitle(packs: List<CatalogPack>, gameCode: String, romTitle: String): CatalogPack? {
+        val candidates = forGame(packs, gameCode)
+        val rom = normalizeWords(romTitle).joinToString("")
+        val named = candidates.firstOrNull { pack ->
+            pack.games.any { game ->
+                val words = normalizeWords(game.title).filter { it != "pokemon" }
+                words.isNotEmpty() && words.all { it in rom }
+            }
+        }
+        return named ?: candidates.singleOrNull()
+    }
+
+    private fun normalizeWords(text: String): List<String> =
+        java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()
+            .split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() }
+
+    /**
      * Packs for another region or revision of the same game: GBA codes share their first
      * three letters. GB/GBC codes (`DMG-`/`CGB-`) carry no game identity, so they never relate.
      */

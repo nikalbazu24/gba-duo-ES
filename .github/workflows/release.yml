@@ -57,6 +57,10 @@ jobs:
           --tests "com.khumam.gbaduo.controls.KeyNamesTest"
           --tests "com.khumam.gbaduo.emu.ShaderChoiceTest"
           --tests "com.khumam.gbaduo.companion.universal.*"
+          --tests "com.khumam.gbaduo.companion.OtherBuildTest"
+          --tests "com.khumam.gbaduo.companion.CompanionCardsTest"
+          --tests "com.khumam.gbaduo.companion.PackManifestTest"
+          --tests "com.khumam.gbaduo.companion.PackCatalogTest"
 
       - name: Compilar APK
         env:

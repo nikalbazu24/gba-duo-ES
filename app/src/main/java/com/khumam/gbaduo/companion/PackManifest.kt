@@ -84,6 +84,15 @@ data class PackManifest(
         return unpinned.any { sameGame(it, gameCode) }
     }
 
+    /**
+     * Made for this game code but pinned to other ROM checksums: another build of the same game, such as a translated
+     * or updated ROM hack. Its addresses may still fit, so the player can try it after a warning.
+     */
+    fun matchesOtherBuild(gameCode: String, crc32: Long): Boolean {
+        if (matches(gameCode, crc32)) return false
+        return (gameCode in gameCodes && crc32s.isNotEmpty()) || variants.any { gameCode in it.gameCodes && it.crc32s.isNotEmpty() }
+    }
+
     class InvalidManifestException(message: String) : Exception(message)
 
     companion object {

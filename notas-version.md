@@ -1,13 +1,7 @@
-## GBADuo ES 1.0.6.3
+## GBADuo ES 1.0.6.4
 
-**Companion para cualquier juego.** Cuando un juego no tiene un pack companion propio, la pantalla de abajo ya no queda con un mensaje: ahora muestra, con el estilo de GBADuo,
+**Packs para otra copia del mismo juego.** Muchos packs están hechos para una copia exacta de un juego (por ejemplo, el de Pokémon Unbound es para la versión 2.1.1 en inglés). Antes, si tu copia era otra (una traducción al español, otra versión del hack), el pack ni aparecía. Ahora aparece marcado como **"otra versión de la ROM"** y, al elegirlo, la app te avisa y te deja probarlo.
 
-- **Partida:** carátula, tiempo jugado en ese juego, última vez que lo jugaste, cuándo guardaste dentro del juego y cuántas ranuras usas (y tus logros, si tienes sesión en RetroAchievements).
-- **Guardados:** las 9 ranuras con su fecha. Tocas una y eliges guardar o cargar ahí.
-- **Trucos:** los trucos activos de ese juego.
-- **Logros:** tu avance en RetroAchievements y lo que desbloqueas en la sesión.
-- **Botones rápidos:** guardar y cargar en la ranura elegida, acelerar (se queda activo hasta que lo vuelvas a tocar) y abrir el menú.
+**El aviso de pack del companion** ahora elige el pack según el nombre de tu juego: en Unbound te ofrece el de Unbound, y en un hack sin pack propio no te ofrece el de Rojo Fuego por error.
 
-**Packs que existen:** si hay un pack companion hecho para tu juego y no lo tienes, aparece un aviso arriba con un botón para instalarlo ahí mismo, sin salir del juego.
-
-El tiempo jugado por juego se empieza a contar desde esta versión.
+**Ajustes del juego** ahora muestran el código y el CRC de la ROM, para saber exactamente qué copia del juego tienes.

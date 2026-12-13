@@ -10,6 +10,8 @@ sealed interface CompanionCard {
         val description: String? = null,
         /** Mapped for another region of this game: assigning it asks first. */
         val otherRegion: Boolean = false,
+        /** Made for another ROM of this game (a translation, another version of a hack): assigning it asks first. */
+        val otherBuild: Boolean = false,
     ) : CompanionCard
 
     /** A catalog pack to download; [update] when a (older) copy is already installed. */
@@ -37,8 +39,12 @@ object CompanionCards {
         /** Packs for another region of the same game, listed after the exact ones. */
         installedOtherRegion: List<PackManifest> = emptyList(),
         webOtherRegion: List<CatalogPack> = emptyList(),
+        /** Packs for this game code pinned to other ROM checksums, listed last among the installed ones. */
+        installedOtherBuild: List<PackManifest> = emptyList(),
     ): List<CompanionCard> {
-        val allInstalled = installed + installedOtherRegion.filter { o -> installed.none { it.id == o.id } }
+        val withRegion = installed + installedOtherRegion.filter { o -> installed.none { it.id == o.id } }
+        val allInstalled = withRegion + installedOtherBuild.filter { o -> withRegion.none { it.id == o.id } }
+        val otherBuildIds = installedOtherBuild.map { it.id }.toSet() - withRegion.map { it.id }.toSet()
         val otherInstalledIds = installedOtherRegion.map { it.id }.toSet() - installed.map { it.id }.toSet()
         val allWeb = web + webOtherRegion.filter { o -> web.none { it.id == o.id } }
         val otherWebIds = webOtherRegion.map { it.id }.toSet() - web.map { it.id }.toSet()
@@ -54,7 +60,7 @@ object CompanionCards {
         val replaced = downloads.filter { it.update }.map { it.pack.id }.toSet()
         val catalog = allWeb.associateBy { it.id }
         val cards = allInstalled.filter { it.id !in replaced }.map {
-            CompanionCard.Installed(it, it.id == assignedId, localOverview(it) ?: catalog[it.id]?.overview, catalog[it.id]?.description?.ifBlank { null }, it.id in otherInstalledIds)
+            CompanionCard.Installed(it, it.id == assignedId, localOverview(it) ?: catalog[it.id]?.overview, catalog[it.id]?.description?.ifBlank { null }, it.id in otherInstalledIds, it.id in otherBuildIds)
         }
         return cards + downloads + CompanionCard.Import
     }

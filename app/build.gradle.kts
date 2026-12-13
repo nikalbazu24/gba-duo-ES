@@ -13,8 +13,8 @@ android {
         applicationId = "com.nikalbazu24.gbaduo.es"
         minSdk = 30
         targetSdk = 35
-        versionCode = 26
-        versionName = "1.0.6.3"
+        versionCode = 27
+        versionName = "1.0.6.4"
 
         ndk {
             abiFilters += "arm64-v8a"

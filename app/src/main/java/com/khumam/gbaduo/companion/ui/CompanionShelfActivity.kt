@@ -593,6 +593,7 @@ class CompanionShelfActivity : PixelPage() {
                 body = card.description.orEmpty()
                 if (card.assigned) badges += getString(R.string.shelf_active)
                 if (card.otherRegion) badges += getString(R.string.pack_other_region)
+                if (card.otherBuild) badges += getString(R.string.pack_other_build)
                 if (card.pack.canWriteMemory) badges += getString(R.string.pack_modifies_game)
             }
             is CompanionCard.Web -> {
@@ -645,6 +646,7 @@ class CompanionShelfActivity : PixelPage() {
             is CompanionCard.Web -> if (card.otherRegion) card.pack.games.map { it.gameCode } to card.pack.canModifyGame else null
             CompanionCard.Import -> null
         }
+        if (card is CompanionCard.Installed && card.otherBuild && !card.assigned) return confirmOtherBuild(card)
         if (region == null) return applyConfirmed(card)
         // Same checks as applyConfirmed makes, before the warning: no point warning about a pack that won't be used.
         if (region.second && HardcoreMode.enabled(this)) return toast(getString(R.string.pack_read_only_hardcore))
@@ -652,6 +654,19 @@ class CompanionShelfActivity : PixelPage() {
             if (region.second) getString(R.string.pack_region_message_writes) else ""
         AlertDialog.Builder(this)
             .setTitle(R.string.pack_region_title)
+            .setMessage(message)
+            .setPositiveButton(R.string.pack_region_continue) { _, _ -> applyConfirmed(card) }
+            .setNegativeButton(R.string.pack_region_cancel, null)
+            .show()
+    }
+
+    /** A pack made for another ROM of this game: say so, then use it if the player wants to try. */
+    private fun confirmOtherBuild(card: CompanionCard.Installed) {
+        if (card.pack.canWriteMemory && HardcoreMode.enabled(this)) return toast(getString(R.string.pack_read_only_hardcore))
+        val message = getString(R.string.pack_build_message, card.pack.name) +
+            if (card.pack.canWriteMemory) getString(R.string.pack_region_message_writes) else ""
+        AlertDialog.Builder(this)
+            .setTitle(R.string.pack_build_title)
             .setMessage(message)
             .setPositiveButton(R.string.pack_region_continue) { _, _ -> applyConfirmed(card) }
             .setNegativeButton(R.string.pack_region_cancel, null)

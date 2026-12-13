@@ -388,6 +388,10 @@
     <string name="pack_region_title">El juego es de otra región</string>
     <string name="pack_region_message">Este pack está hecho para otra región que tu juego (pack: %1$s, juego: %2$s), así que podría mostrar datos erróneos o fallar.</string>
     <string name="pack_region_message_writes">\n\nEste pack puede cambiar la memoria del juego. En otra región sus direcciones podrían estar mal y dañar tu partida, así que haz un respaldo.</string>
+    <string name="game_settings_rom_id">Código %1$s · CRC %2$s</string>
+    <string name="pack_other_build">otra versión de la ROM</string>
+    <string name="pack_build_title">Pack hecho para otra copia del juego</string>
+    <string name="pack_build_message">“%1$s” fue hecho para otra copia de este juego (otra versión, una traducción o un parche distinto). Si tu copia guarda los datos en los mismos lugares, funcionará; si no, puede mostrar datos erróneos. No daña tu partida mientras solo lea el juego.</string>
     <string name="pack_region_continue">Usar igual</string>
     <string name="pack_region_cancel">Cancelar</string>
     <string name="pack_permission_off">No: Ajustes › Companion impide que los packs cambien los juegos</string>

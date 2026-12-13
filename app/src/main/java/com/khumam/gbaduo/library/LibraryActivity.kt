@@ -781,10 +781,10 @@ class LibraryActivity : Activity() {
                 val crc = library.crc32(entry) ?: error("Could not read ${entry.fileName}")
                 val storage = GameStorage.forGame(filesDir, entry.platform, entry.title, entry.gameCode, crc)
                 LegacyMigration.migrate(filesDir, entry.fileName, crc, storage)
-                Triple(crc, storage, packStore.matching(entry.gameCode, crc))
+                Triple(crc, storage, packStore.matching(entry.gameCode, crc) + packStore.otherBuild(entry.gameCode, crc))
             },
             onResult = { result ->
-                result.onSuccess { (_, storage, matches) -> showCompanionDialog(entry, storage, matches) }
+                result.onSuccess { (crc, storage, matches) -> showCompanionDialog(entry, storage, matches, crc) }
                     .onFailure { Toast.makeText(this, getString(R.string.load_failed, entry.fileName), Toast.LENGTH_SHORT).show() }
             },
         )
@@ -817,12 +817,13 @@ class LibraryActivity : Activity() {
         )
     }
 
-    private fun showCompanionDialog(entry: RomEntry, storage: GameStorage, matches: List<PackManifest>) {
+    private fun showCompanionDialog(entry: RomEntry, storage: GameStorage, matches: List<PackManifest>, crc: Long) {
         val assignedId = storage.packId
         val hardcore = HardcoreMode.enabled(this)
         val labels = mutableListOf(getString(R.string.no_pack))
         labels += matches.map { pack ->
-            val name = if (pack.id == assignedId) "✓ ${pack.name}" else pack.name
+            val base = if (pack.id == assignedId) "✓ ${pack.name}" else pack.name
+            val name = if (pack.matchesOtherBuild(entry.gameCode, crc)) "$base · ${getString(R.string.pack_other_build)}" else base
             when {
                 pack.canWriteMemory && hardcore -> "$name · ${getString(R.string.pack_read_only_hardcore)}"
                 pack.canWriteMemory -> "$name · ${getString(R.string.pack_modifies_game)}"

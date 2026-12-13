@@ -57,6 +57,9 @@ class GameSettingsActivity : PixelPage() {
             hud(listOf(intent.getStringExtra(EXTRA_PLATFORM).orEmpty() to intent.getStringExtra(EXTRA_TITLE).orEmpty())),
             spaced(0, ViewGroup.LayoutParams.WRAP_CONTENT),
         )
+        // GBADuo ES: the ROM's code and checksum, to tell which copy of a game this is (packs, reports).
+        note(getString(R.string.game_settings_rom_id, intent.getStringExtra(EXTRA_CODE).orEmpty(),
+            "%08X".format(intent.getLongExtra(EXTRA_CRC, 0) and 0xFFFFFFFFL)), top = 8)
         val (shaderCard, summary) = menuCard(R.drawable.ic_settings, Pixel.YELLOW, getString(R.string.game_settings_shader), "") { chooseShader() }
         shaderSummary = summary
         colorSummary = menuCard(R.drawable.ic_settings, Pixel.MINT, getString(R.string.color_title), "") { chooseColor() }.second

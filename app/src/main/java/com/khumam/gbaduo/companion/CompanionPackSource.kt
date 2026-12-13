@@ -33,6 +33,7 @@ class CompanionPackSource(
             localOverview = { store.overviewImage(it)?.toURI()?.toString() },
             installedOtherRegion = store.otherRegion(gameCode),
             webOtherRegion = PackCatalog.relatedTo(all, gameCode),
+            installedOtherBuild = store.otherBuild(gameCode, crc32),
         )
     }
 

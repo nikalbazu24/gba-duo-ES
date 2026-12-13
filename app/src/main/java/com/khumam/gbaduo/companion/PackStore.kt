@@ -21,6 +21,10 @@ class PackStore(private val packsDir: File) {
     fun otherRegion(gameCode: String): List<PackManifest> =
         list().filter { it.matchesOtherRegion(gameCode) }
 
+    /** Packs for this game code made for other ROM checksums; see [PackManifest.matchesOtherBuild]. */
+    fun otherBuild(gameCode: String, crc32: Long): List<PackManifest> =
+        list().filter { it.matchesOtherBuild(gameCode, crc32) }
+
     fun byId(id: String): PackManifest? = list().find { it.id == id }
 
     /**

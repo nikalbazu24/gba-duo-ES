@@ -797,8 +797,8 @@ class PlayerActivity : Activity() {
                 }
                 if (!cache.isFile) return@runCatching null
                 val json = cache.readText().substringAfter('\n')
-                PackCatalog.forGame(PackCatalog.parse(json), header.gameCode)
-                    .firstOrNull { PackCatalog.compareVersions(BuildConfig.VERSION_NAME, it.minAppVersion ?: "0") >= 0 }
+                PackCatalog.bestForTitle(PackCatalog.parse(json), header.gameCode, state.title)
+                    ?.takeIf { PackCatalog.compareVersions(BuildConfig.VERSION_NAME, it.minAppVersion ?: "0") >= 0 }
             }.getOrNull()
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
