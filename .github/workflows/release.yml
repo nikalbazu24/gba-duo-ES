@@ -35,14 +35,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Preparar la firma
+        id: firma
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: |
           if [ -z "$SIGNING_KEY" ] || [ -z "$SIGNING_PASSWORD" ]; then
-            echo "::error::Faltan los secretos SIGNING_KEY y SIGNING_PASSWORD (Settings › Secrets and variables › Actions)."
-            exit 1
+            echo "::warning::Faltan los secretos SIGNING_KEY y SIGNING_PASSWORD (Settings › Secrets and variables › Actions). Se compila solo para comprobar; no se publica."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
           mkdir -p keystore
           echo "$SIGNING_KEY" | base64 -d > keystore/gbaduo-es.jks
 
@@ -56,6 +59,7 @@ jobs:
         run: echo "name=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)" >> "$GITHUB_OUTPUT"
 
       - name: Publicar en Releases
+        if: steps.firma.outputs.ok == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.v.outputs.name }}
