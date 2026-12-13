@@ -85,7 +85,8 @@ class ScrapingActivity : PixelPage() {
     private fun scrape() {
         val useFolder = ArtworkPrefs.folderUri(this) != null
         val useWeb = ArtworkPrefs.sgdbKey(this) != null
-        if (!useFolder && !useWeb) return show(status, getString(R.string.scraping_nothing_set), error = true)
+        val useLibretro = ArtworkPrefs.libretro(this)
+        if (!useFolder && !useWeb && !useLibretro) return show(status, getString(R.string.scraping_nothing_set), error = true)
         setRunning(true)
         val replaceExisting = replace
         io.execute {
@@ -93,7 +94,7 @@ class ScrapingActivity : PixelPage() {
                 val library = RomLibrary(this)
                 val targets = library.list().map { Artwork.target(library, it) }
                 if (targets.isEmpty()) null
-                else Artwork.scraper(this, useFolder, useWeb).run(targets, replaceExisting, { cancelled }) { done, total ->
+                else Artwork.scraper(this, useFolder, useWeb, useLibretro = useLibretro).run(targets, replaceExisting, { cancelled }) { done, total ->
                     runOnUiThread { if (!isDestroyed) show(status, getString(R.string.scraping_progress, done, total)) }
                 }
             }

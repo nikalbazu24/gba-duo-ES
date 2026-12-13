@@ -51,7 +51,7 @@ class GameSettingsActivity : PixelPage() {
             return
         }
         settings = GameSettings(File(dir, "settings.json"))
-        page(getString(R.string.game_settings), listOf("▲ ▼" to "Choose", "A" to "Pick", "B" to "Back"))
+        page(getString(R.string.game_settings), listOf("▲ ▼" to "Elegir", "A" to "Elegir", "B" to "Atrás"))
 
         content.addView(
             hud(listOf(intent.getStringExtra(EXTRA_PLATFORM).orEmpty() to intent.getStringExtra(EXTRA_TITLE).orEmpty())),

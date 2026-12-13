@@ -64,7 +64,7 @@ class ShaderActivity : PixelPage() {
             "" -> getString(R.string.shader_library_title)
             else -> name
         }
-        page(title, listOf("▲ ▼" to "Choose", "A" to "Pick", "B" to "Back"))
+        page(title, listOf("▲ ▼" to "Elegir", "A" to "Elegir", "B" to "Atrás"))
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.addView(list, spaced(0))
         if (folder != null) loadList(refresh = false) else render()

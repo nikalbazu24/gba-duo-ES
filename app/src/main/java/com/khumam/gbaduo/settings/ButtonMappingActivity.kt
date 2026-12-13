@@ -23,7 +23,7 @@ class ButtonMappingActivity : CapturePage() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        page(getString(R.string.controls_buttons_title), listOf("▲ ▼" to "Choose", "A" to "Change", "B" to "Back"))
+        page(getString(R.string.controls_buttons_title), listOf("▲ ▼" to "Elegir", "A" to "Cambiar", "B" to "Atrás"))
         // Results show here (and as a toast); the "press a button" prompt is a modal.
         addStatus(top = 0)
         scheme = ControlPrefs.load(this)

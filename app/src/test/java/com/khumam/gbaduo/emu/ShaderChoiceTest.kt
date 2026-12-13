@@ -24,7 +24,7 @@ class ShaderChoiceTest {
         assertEquals(ShaderChoice.Library("crt/crt-geom.slangp"), lib)
         assertEquals("crt-geom", lib.displayName)
         assertEquals("slang:crt/crt-geom.slangp", lib.id)
-        assertEquals("LCD Grid", ShaderChoice.parse("lcd").displayName)
+        assertEquals("Rejilla LCD", ShaderChoice.parse("lcd").displayName)
     }
 
     @Test

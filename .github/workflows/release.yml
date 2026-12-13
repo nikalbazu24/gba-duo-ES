@@ -4,7 +4,7 @@ name: Compilar y publicar
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'prueba/**']
   workflow_dispatch:
 
 permissions:
@@ -49,6 +49,14 @@ jobs:
           mkdir -p keystore
           echo "$SIGNING_KEY" | base64 -d > keystore/gbaduo-es.jks
 
+      - name: Pruebas
+        run: >
+          ./gradlew :app:testDebugUnitTest --no-daemon
+          --tests "com.khumam.gbaduo.welcome.*"
+          --tests "com.khumam.gbaduo.library.artwork.*"
+          --tests "com.khumam.gbaduo.controls.KeyNamesTest"
+          --tests "com.khumam.gbaduo.emu.ShaderChoiceTest"
+
       - name: Compilar APK
         env:
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
@@ -59,7 +67,7 @@ jobs:
         run: echo "name=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)" >> "$GITHUB_OUTPUT"
 
       - name: Publicar en Releases
-        if: steps.firma.outputs.ok == 'true'
+        if: steps.firma.outputs.ok == 'true' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.v.outputs.name }}

@@ -378,7 +378,7 @@ abstract class PixelPage : Activity() {
         /** Darker than the ink page: hard shadows and the hints bar. */
         const val SHADE = 0xFF120C26.toInt()
 
-        val DEFAULT_HINTS = listOf("▲ ▼" to "Choose", "A" to "Open", "B" to "Back")
+        val DEFAULT_HINTS = listOf("▲ ▼" to "Elegir", "A" to "Abrir", "B" to "Atrás")
     }
 }
 

@@ -62,6 +62,10 @@ class SettingsActivity : PixelPage() {
 
         // Games: where they come from and how they look on the shelf.
         group(R.string.settings_group_games, first = true)
+        menuCard(R.drawable.ic_play, Pixel.MINT,
+            getString(R.string.welcome_settings_title), getString(R.string.welcome_settings_summary)) {
+            startActivity(Intent(this, com.khumam.gbaduo.welcome.WelcomeActivity::class.java))
+        }
         val (folders, foldersText) = menuCard(R.drawable.ic_folders, Pixel.YELLOW,
             getString(R.string.manage_folders), getString(R.string.rom_folders_summary)) {
             startActivity(Intent(this, RomFoldersActivity::class.java))

@@ -37,7 +37,7 @@ class RetroAchievementsActivity : PixelPage() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         RetroAchievements.init(this)
-        page(getString(R.string.ra_title), hints = listOf("▲ ▼" to "Choose", "A" to "Select", "B" to "Back"))
+        page(getString(R.string.ra_title), hints = listOf("▲ ▼" to "Elegir", "A" to "Elegir", "B" to "Atrás"))
         note(getString(R.string.ra_intro), top = 0)
 
         // Logged in: who and how many points, and log out.

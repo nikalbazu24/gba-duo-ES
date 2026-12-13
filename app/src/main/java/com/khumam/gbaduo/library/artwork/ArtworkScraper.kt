@@ -16,7 +16,7 @@ class ScrapeTarget(
     val crc: Long? by lazy(crcSource)
 }
 
-/** An image a source found. [source] is `folder` or `steamgriddb`; [ref] says where from. */
+/** An image a source found. [source] is `folder`, `libretro` or `steamgriddb`; [ref] says where from. */
 class Found(val bytes: ByteArray, val source: String, val ref: String)
 
 enum class Outcome { FOUND, NOT_FOUND, SKIPPED, FAILED }
@@ -38,6 +38,8 @@ class ArtworkScraper(
     private val lock: (Platform, Long) -> String?,
     private val encode: (ByteArray) -> ByteArray?,
     private val now: () -> Long = System::currentTimeMillis,
+    /** libretro's covers, found by ROM checksum: tried after the folder and before SteamGridDB. */
+    private val libretro: ((ScrapeTarget, Long) -> Sgdb<Found>)? = null,
 ) {
     private var stopRequested = Stop.NONE
 
@@ -50,6 +52,12 @@ class ArtworkScraper(
         folder?.invoke(target, crc)?.let { if (keep(target, crc, it)) return Outcome.FOUND }
 
         var failed = false
+        if (libretro != null) {
+            when (val result = libretro.invoke(target, crc)) {
+                is Sgdb.Ok -> if (keep(target, crc, result.value)) return Outcome.FOUND
+                is Sgdb.Failed -> if (result.reason != Sgdb.Reason.NOT_FOUND) failed = true
+            }
+        }
         if (web != null) {
             when (val result = web.invoke(target)) {
                 is Sgdb.Ok -> if (keep(target, crc, result.value)) return Outcome.FOUND

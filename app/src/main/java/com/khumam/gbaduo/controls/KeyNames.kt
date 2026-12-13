@@ -19,11 +19,11 @@ object KeyNames {
         KeyEvent.KEYCODE_BUTTON_THUMBR -> "R3"
         KeyEvent.KEYCODE_BUTTON_START -> "Start"
         KeyEvent.KEYCODE_BUTTON_SELECT -> "Select"
-        KeyEvent.KEYCODE_DPAD_UP -> "Up"
-        KeyEvent.KEYCODE_DPAD_DOWN -> "Down"
-        KeyEvent.KEYCODE_DPAD_LEFT -> "Left"
-        KeyEvent.KEYCODE_DPAD_RIGHT -> "Right"
-        KeyEvent.KEYCODE_BUTTON_MODE -> "Home"
+        KeyEvent.KEYCODE_DPAD_UP -> "Arriba"
+        KeyEvent.KEYCODE_DPAD_DOWN -> "Abajo"
+        KeyEvent.KEYCODE_DPAD_LEFT -> "Izquierda"
+        KeyEvent.KEYCODE_DPAD_RIGHT -> "Derecha"
+        KeyEvent.KEYCODE_BUTTON_MODE -> "Inicio"
         else -> fallback(keyCode)
     }
 
@@ -35,14 +35,14 @@ object KeyNames {
         GbaKeys.R -> "R"
         GbaKeys.START -> "Start"
         GbaKeys.SELECT -> "Select"
-        GbaKeys.UP -> "Up"
-        GbaKeys.DOWN -> "Down"
-        GbaKeys.LEFT -> "Left"
-        else -> "Right"
+        GbaKeys.UP -> "Arriba"
+        GbaKeys.DOWN -> "Abajo"
+        GbaKeys.LEFT -> "Izquierda"
+        else -> "Derecha"
     }
 
     private fun fallback(keyCode: Int): String {
-        val raw = runCatching { KeyEvent.keyCodeToString(keyCode) }.getOrNull() ?: return "Key $keyCode"
+        val raw = runCatching { KeyEvent.keyCodeToString(keyCode) }.getOrNull() ?: return "Botón $keyCode"
         return raw.removePrefix("KEYCODE_").lowercase().split('_')
             .joinToString(" ") { part -> part.replaceFirstChar { it.uppercase() } }
     }

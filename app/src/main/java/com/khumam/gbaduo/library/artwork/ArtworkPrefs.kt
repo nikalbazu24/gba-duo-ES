@@ -14,6 +14,7 @@ object ArtworkPrefs {
     private const val PREFS = "artwork"
     private const val KEY_FOLDER = "folder_uri"
     private const val KEY_SGDB = "sgdb_key"
+    private const val KEY_LIBRETRO = "libretro"
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -45,6 +46,13 @@ object ArtworkPrefs {
         // A ROM or save folder shares the same grant.
         if (uri in RomLibrary(context).folders || uri == SaveFolder.uri(context)) return
         runCatching { context.contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+    }
+
+    /** libretro covers: on unless the player turned them off. */
+    fun libretro(context: Context): Boolean = prefs(context).getBoolean(KEY_LIBRETRO, true)
+
+    fun setLibretro(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean(KEY_LIBRETRO, on).apply()
     }
 
     fun sgdbKey(context: Context): String? = prefs(context).getString(KEY_SGDB, null)?.takeIf { it.isNotBlank() }

@@ -23,6 +23,12 @@ class Provider(
 object Providers {
     val all = listOf(
         Provider(
+            R.string.provider_libretro, R.drawable.ic_trophy, com.khumam.gbaduo.library.ui.Pixel.MINT,
+            summary = { c -> c.getString(if (ArtworkPrefs.libretro(c)) R.string.provider_libretro_on else R.string.provider_libretro_off) },
+            ready = { ArtworkPrefs.libretro(it) },
+            settings = LibretroActivity::class.java,
+        ),
+        Provider(
             R.string.provider_folder, R.drawable.ic_folders, com.khumam.gbaduo.library.ui.Pixel.YELLOW,
             summary = { c ->
                 if (ArtworkPrefs.folderUri(c) == null) c.getString(R.string.provider_not_set_up)

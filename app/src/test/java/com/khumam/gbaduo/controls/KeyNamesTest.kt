@@ -13,7 +13,7 @@ class KeyNamesTest {
     fun names() {
         assertEquals("L3", KeyNames.name(KEYCODE_BUTTON_THUMBL))
         assertEquals("Y", KeyNames.name(KEYCODE_BUTTON_Y))
-        assertEquals("Up", KeyNames.name(KEYCODE_DPAD_UP))
+        assertEquals("Arriba", KeyNames.name(KEYCODE_DPAD_UP))
         assertEquals("Select", KeyNames.name(KEYCODE_BUTTON_SELECT))
     }
 

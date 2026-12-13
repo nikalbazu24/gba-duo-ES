@@ -14,21 +14,21 @@ enum class ShaderPreset(
 ) {
     OFF(
         id = "off",
-        displayName = "Off",
+        displayName = "Ninguno",
         vertexAsset = "shaders/common_vertex.glsl",
         fragmentAsset = "shaders/off/fragment.glsl",
         uniforms = emptyList(),
     ),
     LCD(
         id = "lcd",
-        displayName = "LCD Grid",
+        displayName = "Rejilla LCD",
         vertexAsset = "shaders/common_vertex.glsl",
         fragmentAsset = "shaders/lcd/fragment.glsl",
         uniforms = listOf("boundBrightness" to 0.9f),
     ),
     SCANLINES(
         id = "scanlines",
-        displayName = "Scanlines",
+        displayName = "Líneas de escaneo",
         vertexAsset = "shaders/common_vertex.glsl",
         fragmentAsset = "shaders/scanlines/fragment.glsl",
         uniforms = listOf("lineBrightness" to 0.5f),

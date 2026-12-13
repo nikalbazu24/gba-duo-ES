@@ -27,15 +27,42 @@ object Artwork {
      * is reachable, SteamGridDB when [useWeb] and a key is set. [respectLocks] false is for the
      * player's own per-game actions, which may override a lock.
      */
-    fun scraper(context: Context, useFolder: Boolean, useWeb: Boolean, respectLocks: Boolean = true): ArtworkScraper {
+    fun scraper(
+        context: Context, useFolder: Boolean, useWeb: Boolean, respectLocks: Boolean = true, useLibretro: Boolean = false,
+    ): ArtworkScraper {
         val folder = if (useFolder) folderSource(context) else null
         val web = if (useWeb) webSource(context) else null
         return ArtworkScraper(
             store(context), folder, web,
             lock = { platform, crc -> if (respectLocks) lock(context, platform, crc) else null },
             encode = ArtworkImages::encode,
+            libretro = if (useLibretro) libretroSource(context) else null,
         )
     }
+
+    /** libretro's database is downloaded once and refreshed monthly; an old copy is used when offline. */
+    private fun libretroSource(context: Context): (ScrapeTarget, Long) -> Sgdb<Found> {
+        val http = UrlHttp()
+        val parsed = HashMap<Platform, Map<Long, String>?>()
+        fun dat(platform: Platform): Map<Long, String>? = parsed.getOrPut(platform) {
+            val file = File(File(context.filesDir, "libretro"), "${platform.id}.dat")
+            val fresh = file.isFile && System.currentTimeMillis() - file.lastModified() < DAT_MAX_AGE_MS
+            if (!fresh) runCatching {
+                val response = http.get(Libretro.datUrl(platform), emptyMap())
+                if (response.code == 200 && response.body.size > 1000) {
+                    file.parentFile?.mkdirs()
+                    val tmp = File(file.parentFile, "${platform.id}.partial")
+                    tmp.writeBytes(response.body)
+                    tmp.renameTo(file)
+                }
+            }
+            if (file.isFile) runCatching { Libretro.parseDat(file.readText()) }.getOrNull() else null
+        }
+        val covers = Libretro.Covers(http, ::dat)
+        return covers::cover
+    }
+
+    private const val DAT_MAX_AGE_MS = 30L * 24 * 60 * 60 * 1000
 
     private fun folderSource(context: Context): ((ScrapeTarget, Long) -> Found?)? {
         val dir = ArtworkPrefs.openFolder(context) ?: return null

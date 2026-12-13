@@ -245,6 +245,12 @@
     <string name="providers_intro">De dónde salen las carátulas. Se prueban de arriba hacia abajo.</string>
     <string name="provider_folder">Carpeta de imágenes</string>
     <string name="provider_sgdb">SteamGridDB</string>
+    <string name="provider_libretro">Colección de libretro</string>
+    <string name="provider_libretro_on">Activada · gratis, sin cuenta</string>
+    <string name="provider_libretro_off">Desactivada</string>
+    <string name="libretro_intro">Carátulas gratuitas de la colección de libretro, sin cuenta ni clave. Cada juego se reconoce por su suma de control, así que sirve aunque la ROM tenga otro nombre, incluidas las versiones en español. Los hackroms normalmente no aparecen: para esos usa SteamGridDB o una carpeta de imágenes.</string>
+    <string name="libretro_use">Usar la colección: %s</string>
+    <string name="libretro_note">Se descarga una vez la lista de juegos de libretro (alrededor de 1 MB por consola) y se actualiza cada mes. Solo se consulta GitHub.</string>
     <string name="provider_not_set_up">Sin configurar</string>
     <string name="provider_key_saved">Clave guardada</string>
     <string name="provider_none_set_up">Ninguna configurada</string>
@@ -268,7 +274,7 @@
     <string name="scraping_run">Buscar carátulas</string>
     <string name="scraping_run_note">Omite los juegos que ya tienen carátula y los juegos cuya carátula quitaste.</string>
     <string name="scraping_cancel">Detener</string>
-    <string name="scraping_nothing_set">Primero configura una fuente (Carátulas › Fuentes).</string>
+    <string name="scraping_nothing_set">Primero activa una fuente (Carátulas › Fuentes).</string>
     <string name="scraping_no_games">Todavía no hay juegos en la biblioteca</string>
     <string name="scraping_progress">Buscando %1$d / %2$d</string>
     <string name="scraping_done">Listo: %1$d agregadas, %2$d no encontradas, %3$d omitidas.</string>
@@ -458,4 +464,57 @@
     <string name="crash_message">La última vez la app se cerró sola. ¿Quieres enviar el informe para que el error se pueda arreglar? Se abrirá GitHub con todo listo; solo tienes que tocar Enviar (Submit).</string>
     <string name="crash_send">Enviar informe</string>
     <string name="crash_discard">No enviar</string>
+
+    <!-- Asistente de bienvenida -->
+    <string name="welcome_title">Bienvenido</string>
+    <string name="welcome_games_title">Tus juegos</string>
+    <string name="welcome_saves_title">Tus partidas</string>
+    <string name="welcome_covers_title">Carátulas</string>
+    <string name="welcome_done_title">Listo</string>
+    <string name="welcome_hint_choose">Elegir</string>
+    <string name="welcome_hint_ok">Aceptar</string>
+    <string name="welcome_tab">¡Hola!</string>
+    <string name="welcome_intro">Juega arriba y mira tu partida en la pantalla de abajo. Dejemos todo listo en tres pasos:</string>
+    <string name="welcome_steps">1 · Busca tus juegos
+2 · Trae tus partidas de otro emulador
+3 · Pone las carátulas solo</string>
+    <string name="welcome_skip_note">Puedes saltarte cualquier paso y volver a este asistente desde Ajustes › Primeros pasos.</string>
+    <string name="welcome_start">Empezar</string>
+    <string name="welcome_later">Ahora no</string>
+    <string name="welcome_next">Siguiente</string>
+    <string name="welcome_skip">Saltar</string>
+    <string name="welcome_games_intro">Elige la carpeta donde guardas tus juegos de GBA, GBC y GB. GBADuo nunca borra ni mueve tus archivos.</string>
+    <string name="welcome_games_pick">Elegir carpeta de juegos</string>
+    <string name="welcome_games_pick_summary">Tus juegos aparecerán en la biblioteca</string>
+    <string name="welcome_games_add_more">Agregar otra carpeta</string>
+    <string name="welcome_saves_intro">Elige la carpeta de tu otro emulador (RetroArch, My Boy!, Pizza Boy, Lemuroid u otro). Busco sus partidas .sav y .srm y las junto con tus juegos por su nombre. Si un juego ya tiene partida aquí, la respaldo antes de reemplazarla.</string>
+    <string name="welcome_saves_pick">Buscar partidas en una carpeta</string>
+    <string name="welcome_saves_other_folder">Buscar en otra carpeta</string>
+    <string name="welcome_saves_scanning">Buscando partidas…</string>
+    <string name="welcome_saves_none">No encontré partidas .sav ni .srm en esa carpeta. Prueba con la carpeta del emulador o su subcarpeta de partidas.</string>
+    <string name="welcome_saves_found">%d partidas encontradas · toca para marcar o desmarcar</string>
+    <string name="welcome_saves_unknown">No sé de qué juego es · %s</string>
+    <string name="welcome_saves_choose_game">ELEGIR JUEGO</string>
+    <string name="welcome_saves_will_backup">YA TIENES UNA · LA RESPALDO</string>
+    <string name="welcome_saves_ready">LISTA</string>
+    <string name="welcome_saves_choose_title">¿De qué juego es %s?</string>
+    <string name="welcome_saves_import">Traer %d partidas</string>
+    <string name="welcome_saves_importing">Trayendo partidas…</string>
+    <string name="welcome_saves_imported">Listo: se trajeron %d partidas.</string>
+    <string name="welcome_saves_imported_some">Se trajeron %1$d partidas; %2$d no se pudieron copiar.</string>
+    <string name="welcome_covers_intro">¿De dónde saco las imágenes? Las pruebo en este orden. Nada se descarga hasta que toques Buscar.</string>
+    <string name="welcome_covers_folder_summary">Imágenes de ES-DE o RetroArch que ya tengas</string>
+    <string name="welcome_covers_sgdb_summary">Más estilos · pide una clave gratuita</string>
+    <string name="welcome_covers_run">Buscar carátulas · %d juegos</string>
+    <string name="welcome_done_tab">Todo listo</string>
+    <string name="welcome_done_games">%d juegos en tu biblioteca</string>
+    <string name="welcome_done_games_none">Juegos: pendiente (Ajustes › Carpetas de juegos)</string>
+    <string name="welcome_done_saves">%d partidas traídas de otros emuladores</string>
+    <string name="welcome_done_saves_none">Partidas: no trajiste ninguna</string>
+    <string name="welcome_done_covers">%d juegos con carátula</string>
+    <string name="welcome_done_covers_none">Carátulas: pendiente (Ajustes › Carátulas)</string>
+    <string name="welcome_done_note">Las partidas que reemplacé quedaron respaldadas junto al juego. Puedes repetir este asistente en Ajustes › Primeros pasos.</string>
+    <string name="welcome_done_go">Ir a mi biblioteca</string>
+    <string name="welcome_settings_title">Primeros pasos</string>
+    <string name="welcome_settings_summary">Juegos, partidas de otro emulador y carátulas</string>
 </resources>
