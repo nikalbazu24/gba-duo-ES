@@ -54,8 +54,8 @@ class AppUpdater(private val http: Http, private val dir: File) {
                     }
                 }
             }
-            if (total > 0 && done != total) throw IOException("Incomplete download")
-            if (!partial.renameTo(target)) throw IOException("Could not save the APK")
+            if (total > 0 && done != total) throw IOException("Descarga incompleta")
+            if (!partial.renameTo(target)) throw IOException("No se pudo guardar el APK")
             return target
         } catch (e: IOException) {
             partial.delete()

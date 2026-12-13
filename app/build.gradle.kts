@@ -10,11 +10,11 @@ android {
     ndkVersion = "27.2.12479018"
 
     defaultConfig {
-        applicationId = "com.khumam.gbaduo"
+        applicationId = "com.nikalbazu24.gbaduo.es"
         minSdk = 30
         targetSdk = 35
-        versionCode = 23
-        versionName = "1.0.6"
+        versionCode = 24
+        versionName = "1.0.6.1"
 
         ndk {
             abiFilters += "arm64-v8a"
@@ -26,12 +26,27 @@ android {
         }
     }
 
+    // GBADuo ES's own key, given to the release build by GitHub Actions secrets (never stored in the repo).
+    // Every release is signed with it, so each one installs over the last. Without it a build is debug-signed.
+    val esKey = rootProject.file("keystore/gbaduo-es.jks")
+    val esPassword = System.getenv("SIGNING_PASSWORD")
+    signingConfigs {
+        if (esKey.isFile && !esPassword.isNullOrEmpty()) {
+            create("es") {
+                storeFile = esKey
+                storePassword = esPassword
+                keyAlias = "gbaduo-es"
+                keyPassword = esPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("es") ?: signingConfigs.getByName("debug")
         }
     }
 

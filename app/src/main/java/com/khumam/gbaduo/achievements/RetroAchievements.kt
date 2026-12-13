@@ -195,7 +195,7 @@ object RetroAchievements {
         } else {
             // A rejected token means it expired or was revoked: ask for the password again.
             prefs?.edit()?.remove(KEY_TOKEN)?.apply()
-            setState(State.Failed(error ?: "Login failed"))
+            setState(State.Failed(error ?: "No se pudo iniciar sesión"))
         }
     }
 
@@ -209,7 +209,7 @@ object RetroAchievements {
             gameListeners.forEach { it.onGameLoaded(title, total, unlocked, imageUrl, when (result) {
                 0 -> null
                 RC_NO_GAME_LOADED -> ERROR_UNKNOWN_GAME
-                else -> error ?: "Unknown error"
+                else -> error ?: "Error desconocido"
             }) }
         }
     }

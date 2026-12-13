@@ -6,3 +6,5 @@ docs/
 local.properties
 .idea/
 *.iml
+keystore/
+*.jks

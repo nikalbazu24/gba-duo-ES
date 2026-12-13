@@ -10,7 +10,7 @@ enum class AspectRatio(val id: String, val displayName: String, val ratio: Float
     ORIGINAL("original", "Original", null),
     FOUR_THREE("4_3", "4:3", 4f / 3f),
     SIXTEEN_NINE("16_9", "16:9", 16f / 9f),
-    STRETCH("stretch", "Stretch to screen", null),
+    STRETCH("stretch", "Estirar a la pantalla", null),
     ;
 
     companion object {

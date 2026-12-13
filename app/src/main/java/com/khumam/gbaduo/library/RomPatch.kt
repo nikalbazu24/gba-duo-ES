@@ -37,9 +37,9 @@ object RomPatch {
         } catch (e: PatchException) {
             throw e
         } catch (e: IndexOutOfBoundsException) {
-            throw PatchException(Reason.CORRUPT, "The patch is cut short or damaged")
+            throw PatchException(Reason.CORRUPT, "El parche está incompleto o dañado")
         } catch (e: NegativeArraySizeException) {
-            throw PatchException(Reason.CORRUPT, "The patch is damaged")
+            throw PatchException(Reason.CORRUPT, "El parche está dañado")
         }
     }
 
@@ -56,16 +56,16 @@ object RomPatch {
     // ---- IPS ------------------------------------------------------------------------
 
     private fun ips(rom: ByteArray, patch: ByteArray): ByteArray {
-        if (patch.size < 8 || String(patch, 0, 5, Charsets.ISO_8859_1) != "PATCH") corrupt("Not an IPS patch")
+        if (patch.size < 8 || String(patch, 0, 5, Charsets.ISO_8859_1) != "PATCH") corrupt("No es un parche IPS")
         var out = rom.copyOf()
         var p = 5
         fun u8() = patch[p++].toInt() and 0xFF
         fun grow(size: Int) {
-            if (size > MAX_ROM) corrupt("The patch makes a ROM too big")
+            if (size > MAX_ROM) corrupt("El parche deja la ROM demasiado grande")
             if (size > out.size) out = out.copyOf(size)
         }
         while (true) {
-            if (p + 3 > patch.size) corrupt("The patch has no end marker")
+            if (p + 3 > patch.size) corrupt("Al parche le falta el final")
             if (patch[p] == 'E'.code.toByte() && patch[p + 1] == 'O'.code.toByte() && patch[p + 2] == 'F'.code.toByte()) {
                 p += 3
                 // Some tools append the length to cut the ROM to.
@@ -83,7 +83,7 @@ object RomPatch {
                 grow(offset + run)
                 out.fill(value, offset, offset + run)
             } else {
-                if (p + size > patch.size) corrupt("The patch is cut short")
+                if (p + size > patch.size) corrupt("El parche está incompleto")
                 grow(offset + size)
                 patch.copyInto(out, offset, p, p + size)
                 p += size
@@ -96,7 +96,7 @@ object RomPatch {
     /** byuu's variable-length number, shared by UPS and BPS. */
     private class Reader(val data: ByteArray, var pos: Int, val end: Int) {
         fun byte(): Int {
-            if (pos >= end) corrupt("The patch is cut short")
+            if (pos >= end) corrupt("El parche está incompleto")
             return data[pos++].toInt() and 0xFF
         }
 
@@ -109,7 +109,7 @@ object RomPatch {
                 if (x and 0x80 != 0) return value
                 shift = shift shl 7
                 value += shift
-                if (shift > (1L shl 56)) corrupt("The patch has a bad number")
+                if (shift > (1L shl 56)) corrupt("El parche tiene un dato inválido")
             }
         }
     }
@@ -117,9 +117,9 @@ object RomPatch {
     // ---- UPS ------------------------------------------------------------------------
 
     private fun ups(rom: ByteArray, patch: ByteArray): ByteArray {
-        if (patch.size < 4 + 12 || String(patch, 0, 4, Charsets.ISO_8859_1) != "UPS1") corrupt("Not a UPS patch")
+        if (patch.size < 4 + 12 || String(patch, 0, 4, Charsets.ISO_8859_1) != "UPS1") corrupt("No es un parche UPS")
         val footer = patch.size - 12
-        if (crc(patch, patch.size - 4) != le32(patch, patch.size - 4)) corrupt("The patch is damaged (checksum)")
+        if (crc(patch, patch.size - 4) != le32(patch, patch.size - 4)) corrupt("El parche está dañado (suma de control)")
         val reader = Reader(patch, 4, footer)
         val sourceSize = reader.number()
         val targetSize = reader.number()
@@ -130,9 +130,9 @@ object RomPatch {
         val outSize = when {
             romCrc == sourceCrc && rom.size.toLong() == sourceSize -> targetSize
             romCrc == targetCrc && rom.size.toLong() == targetSize -> sourceSize
-            else -> throw PatchException(Reason.WRONG_ROM, "This patch is for a different ROM")
+            else -> throw PatchException(Reason.WRONG_ROM, "Este parche es para otra ROM")
         }
-        if (outSize > MAX_ROM) corrupt("The patch makes a ROM too big")
+        if (outSize > MAX_ROM) corrupt("El parche deja la ROM demasiado grande")
         val out = rom.copyOf(outSize.toInt())
         var at = 0L
         while (reader.pos < footer) {
@@ -145,25 +145,25 @@ object RomPatch {
             }
         }
         val expected = if (romCrc == sourceCrc) targetCrc else sourceCrc
-        if (crc(out) != expected) corrupt("The patched ROM doesn't match what the patch expects")
+        if (crc(out) != expected) corrupt("La ROM parcheada no coincide con lo que espera el parche")
         return out
     }
 
     // ---- BPS ------------------------------------------------------------------------
 
     private fun bps(rom: ByteArray, patch: ByteArray): ByteArray {
-        if (patch.size < 4 + 12 || String(patch, 0, 4, Charsets.ISO_8859_1) != "BPS1") corrupt("Not a BPS patch")
+        if (patch.size < 4 + 12 || String(patch, 0, 4, Charsets.ISO_8859_1) != "BPS1") corrupt("No es un parche BPS")
         val footer = patch.size - 12
-        if (crc(patch, patch.size - 4) != le32(patch, patch.size - 4)) corrupt("The patch is damaged (checksum)")
+        if (crc(patch, patch.size - 4) != le32(patch, patch.size - 4)) corrupt("El parche está dañado (suma de control)")
         val reader = Reader(patch, 4, footer)
         val sourceSize = reader.number()
         val targetSize = reader.number()
         val metadata = reader.number()
         reader.pos += metadata.toInt()
         if (rom.size.toLong() != sourceSize || crc(rom) != le32(patch, footer)) {
-            throw PatchException(Reason.WRONG_ROM, "This patch is for a different ROM")
+            throw PatchException(Reason.WRONG_ROM, "Este parche es para otra ROM")
         }
-        if (targetSize > MAX_ROM) corrupt("The patch makes a ROM too big")
+        if (targetSize > MAX_ROM) corrupt("El parche deja la ROM demasiado grande")
         val out = ByteArray(targetSize.toInt())
         var o = 0
         var sourceOffset = 0L
@@ -171,7 +171,7 @@ object RomPatch {
         while (reader.pos < footer) {
             val data = reader.number()
             val length = (data shr 2).toInt() + 1
-            if (o + length > out.size) corrupt("The patch writes past the end of the ROM")
+            if (o + length > out.size) corrupt("El parche escribe más allá del final de la ROM")
             when ((data and 3).toInt()) {
                 0 -> for (i in 0 until length) { out[o] = rom[o]; o++ }                       // SourceRead
                 1 -> for (i in 0 until length) out[o++] = reader.byte().toByte()             // TargetRead
@@ -187,7 +187,7 @@ object RomPatch {
                 }
             }
         }
-        if (o != out.size || crc(out) != le32(patch, footer + 4)) corrupt("The patched ROM doesn't match what the patch expects")
+        if (o != out.size || crc(out) != le32(patch, footer + 4)) corrupt("La ROM parcheada no coincide con lo que espera el parche")
         return out
     }
 }

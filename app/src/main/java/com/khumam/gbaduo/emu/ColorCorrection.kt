@@ -9,9 +9,9 @@ import com.khumam.gbaduo.storage.GameSettingsKeys
  * with every [ShaderPreset]; [mode] is the `ccMode` uniform (see `shaders/color_correction.glsl`).
  */
 enum class ColorCorrection(val id: String, val displayName: String, val mode: Float) {
-    OFF("off", "Off", 0f),
-    GBA("gba", "GBA screen", 1f),
-    GBC("gbc", "Game Boy Color screen", 2f),
+    OFF("off", "No", 0f),
+    GBA("gba", "Pantalla de GBA", 1f),
+    GBC("gbc", "Pantalla de Game Boy Color", 2f),
     ;
 
     companion object {

@@ -9,6 +9,7 @@ import android.os.Looper
 import com.khumam.gbaduo.companion.CompanionActivity
 import com.khumam.gbaduo.companion.ui.CompanionShelfActivity
 import com.khumam.gbaduo.companion.ui.FocusBackActivity
+import com.khumam.gbaduo.report.CrashReport
 
 /**
  * Closes the second screen's clock when the app leaves the foreground altogether (the Home or menu button): that
@@ -25,6 +26,7 @@ class GbaDuoApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashReport.install(this)
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityStarted(activity: Activity) {
                 if (!counts(activity)) return

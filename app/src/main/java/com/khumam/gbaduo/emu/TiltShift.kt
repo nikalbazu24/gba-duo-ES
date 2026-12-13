@@ -9,9 +9,9 @@ import android.content.Context
  * measured from its middle, stays sharp (0 to 1).
  */
 enum class TiltShift(val id: String, val displayName: String, val maxRadius: Float, val focus: Float) {
-    OFF("off", "Off", 0f, 1f),
-    LIGHT("light", "Light", 5f, 0.45f),
-    STRONG("strong", "Strong", 12f, 0.35f),
+    OFF("off", "No", 0f, 1f),
+    LIGHT("light", "Suave", 5f, 0.45f),
+    STRONG("strong", "Fuerte", 12f, 0.35f),
     ;
 
     companion object {

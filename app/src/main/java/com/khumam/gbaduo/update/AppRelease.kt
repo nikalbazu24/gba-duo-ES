@@ -10,7 +10,7 @@ data class AppRelease(val version: String, val notes: String, val apkUrl: String
     fun isNewerThan(installed: String) = PackCatalog.compareVersions(version, installed) > 0
 
     companion object {
-        const val LATEST_URL = "https://api.github.com/repos/khumam/gba-duo/releases/latest"
+        const val LATEST_URL = "https://api.github.com/repos/nikalbazu24/gba-duo-ES/releases/latest"
 
         /** The release behind GitHub's "latest release" JSON, or null when it's a draft, a pre-release or has no APK. */
         fun parse(json: String): AppRelease? = try {

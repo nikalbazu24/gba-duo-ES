@@ -845,7 +845,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : GLSurfaceView(co
                     is ShaderRoute.KeepPrevious -> {
                         val library = wanted as ShaderChoice.Library
                         if (!es3) {
-                            reportError(route.error ?: "Shader unavailable")
+                            reportError(route.error ?: "Shader no disponible")
                             pendingChoice = activeChoice ?: ShaderChoice.OFF
                         } else if (preparingPath != library.path) {
                             preparingPath = library.path
@@ -875,7 +875,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : GLSurfaceView(co
             if (done.plan != 0L) {
                 finishChain(done.path, done.plan)
             } else if (pendingChoice == ShaderChoice.Library(done.path)) {
-                reportError(done.error ?: "Shader unavailable")
+                reportError(done.error ?: "Shader no disponible")
                 pendingChoice = activeChoice ?: ShaderChoice.OFF
             }
         }

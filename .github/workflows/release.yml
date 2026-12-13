@@ -1,0 +1,71 @@
+# Compila GBADuo ES y publica el APK en Releases cada vez que cambia la rama main.
+# La versión sale de versionName en app/build.gradle.kts; las notas, de notas-version.md.
+name: Compilar y publicar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Instalar NDK y CMake
+        run: sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Preparar la firma
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          if [ -z "$SIGNING_KEY" ] || [ -z "$SIGNING_PASSWORD" ]; then
+            echo "::error::Faltan los secretos SIGNING_KEY y SIGNING_PASSWORD (Settings › Secrets and variables › Actions)."
+            exit 1
+          fi
+          mkdir -p keystore
+          echo "$SIGNING_KEY" | base64 -d > keystore/gbaduo-es.jks
+
+      - name: Compilar APK
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Leer versión
+        id: v
+        run: echo "name=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)" >> "$GITHUB_OUTPUT"
+
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.name }}
+        run: |
+          TAG="v$VERSION"
+          APK="gbaduo-es-$VERSION.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$APK"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" --title "GBADuo ES $VERSION" --notes-file notas-version.md
+          fi

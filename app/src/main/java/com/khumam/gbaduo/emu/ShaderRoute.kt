@@ -12,7 +12,7 @@ sealed interface ShaderRoute {
         fun pick(choice: ShaderChoice, es3Available: Boolean, chainCreated: Boolean, error: String?): ShaderRoute = when (choice) {
             is ShaderChoice.Builtin -> Builtin(choice.preset)
             is ShaderChoice.Library -> when {
-                !es3Available -> KeepPrevious("Library shaders need OpenGL ES 3.0 or newer")
+                !es3Available -> KeepPrevious("Los shaders de la biblioteca necesitan OpenGL ES 3.0 o superior")
                 chainCreated -> Chain(choice.path)
                 else -> KeepPrevious(error)
             }

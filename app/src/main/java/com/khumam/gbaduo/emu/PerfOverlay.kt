@@ -4,7 +4,7 @@ import android.content.Context
 
 /** What the in-game performance readout shows (Settings > Performance overlay). */
 enum class PerfOverlay(val id: String, val displayName: String, val showFps: Boolean, val showCpu: Boolean) {
-    OFF("off", "Off", false, false),
+    OFF("off", "No", false, false),
     FPS("fps", "FPS", true, false),
     FPS_CPU("fps_cpu", "FPS + CPU", true, true),
     ;

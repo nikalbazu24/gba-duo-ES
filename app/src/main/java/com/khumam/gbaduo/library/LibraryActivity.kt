@@ -128,6 +128,7 @@ class LibraryActivity : Activity() {
         library = RomLibrary(this)
         ScreenSetup.detect(this)    // one screen or two: decides where the companion goes and what offers to show it
         RetroAchievements.init(this) // logs back in with a stored token, if you've logged in before
+        com.khumam.gbaduo.report.CrashReport.offerIfPending(this)
         bindViews()
         styleViews()
 
