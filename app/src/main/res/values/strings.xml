@@ -517,4 +517,35 @@
     <string name="welcome_done_go">Ir a mi biblioteca</string>
     <string name="welcome_settings_title">Primeros pasos</string>
     <string name="welcome_settings_summary">Juegos, partidas de otro emulador y carátulas</string>
+
+    <!-- Companion para cualquier juego -->
+    <string name="universal_offer">Hay un companion hecho para este juego: %s</string>
+    <string name="universal_offer_installing">Instalando %s…</string>
+    <string name="universal_offer_install">Instalar</string>
+    <string name="universal_offer_dismiss">Ahora no</string>
+    <string name="universal_session">%1$s · esta sesión %2$d min</string>
+    <string name="universal_tab_game">Partida</string>
+    <string name="universal_tab_slots">Guardados</string>
+    <string name="universal_tab_cheats">Trucos</string>
+    <string name="universal_tab_achievements">Logros</string>
+    <string name="universal_playtime">Tiempo jugado</string>
+    <string name="universal_last_played">Última vez</string>
+    <string name="universal_game_save">Guardado del juego</string>
+    <string name="universal_slots_used">Ranuras usadas</string>
+    <string name="universal_slots_count">%d de 9</string>
+    <string name="universal_never">Nunca</string>
+    <string name="universal_slot_empty">Vacía</string>
+    <string name="universal_save_in">Guardar en %d</string>
+    <string name="universal_load_from">Cargar %d</string>
+    <string name="universal_quick_save">Guardar %d</string>
+    <string name="universal_quick_load">Cargar %d</string>
+    <string name="universal_fast_off">Acelerar</string>
+    <string name="universal_fast_on">Rápido</string>
+    <string name="universal_menu">Menú</string>
+    <string name="universal_cheats_none">Este juego no tiene trucos activos.</string>
+    <string name="universal_cheats_active">%d trucos activos</string>
+    <string name="universal_cheats_how">Para activar o quitar trucos: en la biblioteca, Ajustes del juego › Trucos. Los cambios se aplican la próxima vez que abras el juego.</string>
+    <string name="universal_ach_none">Aquí verás tus logros si inicias sesión en RetroAchievements (Ajustes › RetroAchievements) y el juego tiene logros.</string>
+    <string name="universal_ach_count">%1$d / %2$d logros</string>
+    <string name="universal_ach_recent">Desbloqueados en esta sesión</string>
 </resources>

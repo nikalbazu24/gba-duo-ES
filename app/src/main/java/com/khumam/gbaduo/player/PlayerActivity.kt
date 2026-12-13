@@ -17,6 +17,19 @@ import android.view.WindowManager
 import android.widget.Toast
 import java.util.concurrent.atomic.AtomicReference
 import com.khumam.gbaduo.R
+import android.graphics.BitmapFactory
+import androidx.compose.ui.graphics.asImageBitmap
+import com.khumam.gbaduo.BuildConfig
+import com.khumam.gbaduo.cheats.GameCheats
+import com.khumam.gbaduo.companion.CatalogPack
+import com.khumam.gbaduo.companion.Fetch
+import com.khumam.gbaduo.companion.PackCatalog
+import com.khumam.gbaduo.companion.PackDownloader
+import com.khumam.gbaduo.companion.universal.Achievements
+import com.khumam.gbaduo.companion.universal.UniversalActions
+import com.khumam.gbaduo.companion.universal.UniversalState
+import com.khumam.gbaduo.library.artwork.Artwork
+import com.khumam.gbaduo.library.artwork.UrlHttp
 import com.khumam.gbaduo.companion.android.CompanionOverlay
 import com.khumam.gbaduo.achievements.AchievementPopups
 import com.khumam.gbaduo.achievements.HardcoreMode
@@ -148,6 +161,9 @@ class PlayerActivity : Activity() {
         // Shaders used to be one app-wide choice; they are per game now (Library > Game settings).
         getSharedPreferences("player", MODE_PRIVATE).edit().remove("shader_id").apply()
         savedShader = ShaderSettings.forGame(this, storage.settings)
+        gameStorage = storage
+        previousPlayed = storage.settings.getLong(GameSettingsKeys.LAST_PLAYED) ?: 0L
+        storage.settings.put(GameSettingsKeys.LAST_PLAYED, System.currentTimeMillis())
 
         // With a save folder set, take in newer saves from it (another device) before the
         // core opens game.sav, then mirror changes out while playing.
@@ -314,8 +330,17 @@ class PlayerActivity : Activity() {
         if (companionOverlay == null) controller.onTextEntryEnded = ::returnFocusToGame
 
         val packsDir = File(filesDir, "packs")
-        val manifest = storage.packId?.let { PackStore(packsDir).byId(it) } ?: return
-        val packDir = File(packsDir, manifest.id)
+        val manifest = storage.packId?.let { PackStore(packsDir).byId(it) }
+        if (manifest == null) {
+            setUpUniversal(controller, header, crc32, storage)
+            return
+        }
+        attachPack(controller, manifest, storage, header)
+    }
+
+    /** Shows [manifest] on the companion and wires its script to the game: at start, or right after it's installed from the companion. */
+    private fun attachPack(controller: CompanionController, manifest: PackManifest, storage: GameStorage, header: RomHeader) {
+        val packDir = File(File(filesDir, "packs"), manifest.id)
         if (!controller.showPack(manifest, packDir)) return
 
         emu.activePackDir = packDir
@@ -624,7 +649,12 @@ class PlayerActivity : Activity() {
     override fun onPause() {
         resumed = false
         if (resumedAtMs != 0L) {
-            GameMarksStore.addPlaytime(this, SystemClock.elapsedRealtime() - resumedAtMs)
+            val played = SystemClock.elapsedRealtime() - resumedAtMs
+            GameMarksStore.addPlaytime(this, played)
+            gameStorage?.let { g ->
+                runCatching { g.settings.put(GameSettingsKeys.PLAYTIME, (g.settings.getLong(GameSettingsKeys.PLAYTIME) ?: 0L) + played) }
+            }
+            universalState?.let { it.playtimeMs += played }
             resumedAtMs = 0L
         }
         super.onPause()
@@ -640,10 +670,12 @@ class PlayerActivity : Activity() {
         resumed = true
         resumedAtMs = SystemClock.elapsedRealtime()
         if (::emu.isInitialized) emu.paused = companionOverlay?.isShowing == true
+        universalState?.sessionStart = resumedAtMs
         refreshWritePermission?.invoke()
     }
 
     override fun onDestroy() {
+        universalAchievements?.let(RetroAchievements::removeGameListener)
         stopHardcoreObserver?.invoke()
         achievementPopups?.detach()
         playerNotes?.remove()
@@ -658,6 +690,141 @@ class PlayerActivity : Activity() {
         companionOverlay?.destroy()
         companionActivity?.let(CompanionActivity::close)
         super.onDestroy()
+    }
+
+    // ---- universal companion (games without a pack) ----------------------------------
+
+    private var gameStorage: GameStorage? = null
+    private var previousPlayed = 0L
+    private var universalState: UniversalState? = null
+    private var universalAchievements: RetroAchievements.GameListener? = null
+
+    /** The game has no pack: play time, save slots, quick buttons, cheats and achievements on the companion. */
+    private fun setUpUniversal(controller: CompanionController, header: RomHeader, crc32: Long, storage: GameStorage) {
+        val states = SaveStates(storage)
+        val romFileName = intent.getStringExtra(EXTRA_ROM_FILE_NAME).orEmpty()
+        val state = UniversalState().apply {
+            title = GameTitle.display(romFileName, header.title)
+            platform = header.platform.label
+            playtimeMs = storage.settings.getLong(GameSettingsKeys.PLAYTIME) ?: 0L
+            sessionStart = if (resumedAtMs != 0L) resumedAtMs else SystemClock.elapsedRealtime()
+            lastPlayed = previousPlayed
+            selectedSlot = storage.currentSlot
+            fastForward = input.fastForward()
+        }
+        universalState = state
+        fun reloadSlots() {
+            state.slots = (1..9).map { if (states.slotExists(it)) states.slotModified(it) else 0L }
+            state.gameSaveModified = storage.saveFile.takeIf { it.isFile }?.lastModified() ?: 0L
+        }
+        reloadSlots()
+
+        var offered: CatalogPack? = null
+        val actions = object : UniversalActions {
+            override fun saveSlot(slot: Int) {
+                if (hardcore) { state.message = getString(R.string.hardcore_blocked); return }
+                storage.currentSlot = slot
+                emu.requestState(states.slotPath(slot), save = true) { ok ->
+                    runOnUiThread {
+                        reloadSlots()
+                        state.message = getString(if (ok) R.string.hotkey_saved else R.string.hotkey_save_failed, slot)
+                    }
+                }
+            }
+
+            override fun loadSlot(slot: Int) {
+                if (hardcore) { state.message = getString(R.string.hardcore_blocked); return }
+                if (!states.slotExists(slot)) { state.message = getString(R.string.hotkey_slot_empty, slot); return }
+                storage.currentSlot = slot
+                emu.requestState(states.slotPath(slot), save = false) { ok ->
+                    runOnUiThread { state.message = getString(if (ok) R.string.hotkey_loaded else R.string.hotkey_load_failed, slot) }
+                }
+            }
+
+            override fun toggleFastForward() {
+                if (hardcore) { state.message = getString(R.string.hardcore_blocked); return }
+                state.fastForward = input.toggleFastForward()
+            }
+
+            override fun openMenu() = openQuickMenu()
+
+            override fun refreshSlots() {
+                reloadSlots()
+                state.fastForward = input.fastForward()
+            }
+
+            override fun dismissOffer() {
+                state.offer = null
+            }
+
+            override fun installOffer() {
+                val pack = offered ?: return
+                state.offerBusy = true
+                state.offerError = null
+                Thread {
+                    val result = PackDownloader(UrlHttp(), File(filesDir, "packs"), cacheDir).install(pack)
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        state.offerBusy = false
+                        when (result) {
+                            is Fetch.Ok -> {
+                                storage.packId = result.value.id
+                                state.offer = null
+                                universalState = null
+                                attachPack(controller, result.value, storage, header)
+                            }
+                            is Fetch.Failed -> state.offerError = getString(R.string.pack_web_download_failed)
+                        }
+                    }
+                }.start()
+            }
+        }
+        controller.showUniversal(state, actions)
+
+        // Slower bits off the main thread: the cover, this game's cheats, a pack made for it.
+        Thread {
+            val cover = runCatching {
+                Artwork.store(this).file(header.platform.id, crc32)?.let { BitmapFactory.decodeFile(it.absolutePath)?.asImageBitmap() }
+            }.getOrNull()
+            val cheats = runCatching { GameCheats(storage.dir, HardcoreMode.cheatAccess(this).generation).active().map { it.code.name } }.getOrDefault(emptyList())
+            val pack = if (hardcore) null else runCatching {
+                // The same saved copy the pack shelf keeps ("<time>\n<json>"); fetched again when missing or older than 6 h.
+                val cache = File(cacheDir, "catalog.cache")
+                val savedAt = runCatching { cache.readText().substringBefore('\n').toLong() }.getOrDefault(0L)
+                if (System.currentTimeMillis() - savedAt > 6 * 60 * 60_000L) {
+                    val fresh = PackDownloader(UrlHttp(), File(filesDir, "packs"), cacheDir).catalogJson()
+                    if (fresh is Fetch.Ok) cache.writeText("${System.currentTimeMillis()}\n${fresh.value}")
+                }
+                if (!cache.isFile) return@runCatching null
+                val json = cache.readText().substringAfter('\n')
+                PackCatalog.forGame(PackCatalog.parse(json), header.gameCode)
+                    .firstOrNull { PackCatalog.compareVersions(BuildConfig.VERSION_NAME, it.minAppVersion ?: "0") >= 0 }
+            }.getOrNull()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                state.cover = cover
+                state.cheats = cheats
+                offered = pack
+                state.offer = pack?.title
+            }
+        }.start()
+
+        // Achievements, when logged in to RetroAchievements.
+        val recent = ArrayList<String>()
+        val listener = object : RetroAchievements.GameListener {
+            override fun onGameLoaded(title: String?, total: Int, unlocked: Int, imageUrl: String?, error: String?) {
+                if (error == null && total > 0) state.achievements = Achievements(title, total, unlocked, recent.toList())
+            }
+
+            override fun onEvent(type: Int, title: String?, description: String?, points: Int, badgeUrl: String?) {
+                if (type != RetroAchievements.EVENT_ACHIEVEMENT) return
+                val now = state.achievements ?: return
+                title?.let { recent.add(0, it) }
+                state.achievements = now.copy(unlocked = (now.unlocked + 1).coerceAtMost(now.total), recent = recent.take(5))
+            }
+        }
+        universalAchievements = listener
+        RetroAchievements.addGameListener(listener)
     }
 
     companion object {

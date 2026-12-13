@@ -21,6 +21,9 @@ import com.khumam.gbaduo.companion.android.AndroidCompanionPlatform
 import com.khumam.gbaduo.companion.style.CssWarning
 import com.khumam.gbaduo.companion.tree.CompanionTree
 import com.khumam.gbaduo.companion.ui.CompanionScreen
+import com.khumam.gbaduo.companion.universal.UniversalActions
+import com.khumam.gbaduo.companion.universal.UniversalCompanion
+import com.khumam.gbaduo.companion.universal.UniversalState
 import java.io.File
 
 /**
@@ -42,6 +45,7 @@ class CompanionController(
     private sealed class Content {
         data class Message(val text: String) : Content()
         class Pack(val tree: CompanionTree, val platform: AndroidCompanionPlatform, val screen: PackScreen) : Content()
+        class Universal(val state: UniversalState, val actions: UniversalActions) : Content()
     }
 
     private var content: Content by mutableStateOf(message(context.getString(R.string.no_companion_pack)))
@@ -67,6 +71,7 @@ class CompanionController(
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             when (val c = content) {
                 is Content.Pack -> CompanionScreen(c.tree, c.platform, onTextFocus = ::textFocusChanged, screen = c.screen)
+                is Content.Universal -> UniversalCompanion(c.state, c.actions)
                 is Content.Message -> BasicText(
                     text = c.text,
                     modifier = Modifier.align(Alignment.Center),
@@ -91,6 +96,11 @@ class CompanionController(
     }
 
     private fun message(text: String) = Content.Message("$gameTitle\n$gameCode · ${"%08x".format(crc32)}\n\n$text")
+
+    /** The game has no pack: the universal companion (play time, save slots, quick buttons). */
+    fun showUniversal(state: UniversalState, actions: UniversalActions) {
+        content = Content.Universal(state, actions)
+    }
 
     /** Name and id of the pack last passed to [showPack]. */
     private var packName: String = ""

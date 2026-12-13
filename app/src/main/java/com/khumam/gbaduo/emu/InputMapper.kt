@@ -135,6 +135,12 @@ class InputMapper(private val scheme: ControlScheme = ControlScheme.DEFAULT) {
 
     fun fastForward(): Boolean = ffHeld || ffToggled
 
+    /** Fast-forward on or off from a tap (the companion's button), whatever the button mode. Returns the new state. */
+    fun toggleFastForward(): Boolean {
+        ffToggled = !ffToggled
+        return fastForward()
+    }
+
     private companion object {
         const val TAP_FRAMES = 3
     }

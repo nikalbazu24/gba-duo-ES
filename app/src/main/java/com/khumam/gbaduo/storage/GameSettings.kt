@@ -18,6 +18,8 @@ class GameSettings(private val file: File) {
 
     fun getInt(key: String): Int? = (read().opt(key) as? Number)?.toInt()
 
+    fun getLong(key: String): Long? = (read().opt(key) as? Number)?.toLong()
+
     /** Sets [key] to [value] (a String, Int...); null removes it. */
     fun put(key: String, value: Any?) {
         val json = read()
@@ -35,6 +37,10 @@ class GameSettings(private val file: File) {
 /** The keys in a game's `settings.json`. */
 object GameSettingsKeys {
     const val SLOT = "slot"
+
+    /** This game's total play time in ms, and when it was last started (epoch ms). */
+    const val PLAYTIME = "playtime_ms"
+    const val LAST_PLAYED = "last_played"
     const val SHADER = "shader"
     const val COLOR = "color"
 

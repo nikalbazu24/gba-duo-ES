@@ -1,9 +1,13 @@
-## GBADuo ES 1.0.6.2
+## GBADuo ES 1.0.6.3
 
-**Asistente de bienvenida.** La primera vez que abres la app (y cuando quieras, en Ajustes › Primeros pasos) te guía en cinco pasos:
+**Companion para cualquier juego.** Cuando un juego no tiene un pack companion propio, la pantalla de abajo ya no queda con un mensaje: ahora muestra, con el estilo de GBADuo,
 
-- **Tus juegos:** eliges la carpeta y ves cuántos juegos hay de GBA, GBC y GB.
-- **Tus partidas:** eliges la carpeta de tu otro emulador (RetroArch, My Boy!, Pizza Boy, Lemuroid u otro). Busca sus partidas .sav y .srm, las junta con tus juegos por su nombre y tú marcas cuáles traer. Si un juego ya tenía partida, se respalda antes. Las que no reconoce te deja asignarlas a mano.
-- **Carátulas:** nueva fuente gratuita, la colección de libretro, sin cuenta ni clave. Reconoce cada juego por su suma de control, así que funciona con las versiones oficiales en español aunque la ROM tenga otro nombre. Los hackroms normalmente no aparecen ahí; para esos sigue estando SteamGridDB.
+- **Partida:** carátula, tiempo jugado en ese juego, última vez que lo jugaste, cuándo guardaste dentro del juego y cuántas ranuras usas (y tus logros, si tienes sesión en RetroAchievements).
+- **Guardados:** las 9 ranuras con su fecha. Tocas una y eliges guardar o cargar ahí.
+- **Trucos:** los trucos activos de ese juego.
+- **Logros:** tu avance en RetroAchievements y lo que desbloqueas en la sesión.
+- **Botones rápidos:** guardar y cargar en la ranura elegida, acelerar (se queda activo hasta que lo vuelvas a tocar) y abrir el menú.
 
-**Más traducción:** la barra de botones de abajo, los nombres de las direcciones del mando y los shaders incluidos ahora están en español.
+**Packs que existen:** si hay un pack companion hecho para tu juego y no lo tienes, aparece un aviso arriba con un botón para instalarlo ahí mismo, sin salir del juego.
+
+El tiempo jugado por juego se empieza a contar desde esta versión.
