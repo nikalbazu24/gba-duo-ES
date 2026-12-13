@@ -24,6 +24,9 @@ class QuickMenu(
     private val onSetTiltShift: (TiltShift) -> Unit,
     private val onSetIntegerScaling: (Boolean) -> Unit,
     private val onQuit: () -> Unit,
+    /** GBADuo ES: the full-screen (Wide view) mode as the menu shows it, and the next one. */
+    private val wideLabel: () -> String = { "" },
+    private val onCycleWide: () -> Unit = {},
 ) {
     private var ffSpeed = 2
     private var shader = initialShader
@@ -48,6 +51,7 @@ class QuickMenu(
                 add(context.getString(R.string.load_state) to { showSlotPicker(save = false) })
                 add(context.getString(R.string.ff_speed, ffSpeed) to ::cycleFfSpeed)
             }
+            add(wideLabel() to { onCycleWide(); emu.paused = false })
             add(context.getString(R.string.shader_label, shader.displayName) to ::cycleShader)
             add(context.getString(R.string.tilt_label, tilt.displayName) to ::cycleTiltShift)
             add(context.getString(if (integerScaling) R.string.scale_label_on else R.string.scale_label_off) to ::toggleIntegerScaling)

@@ -65,6 +65,9 @@ class GameSettingsActivity : PixelPage() {
         colorSummary = menuCard(R.drawable.ic_settings, Pixel.MINT, getString(R.string.color_title), "") { chooseColor() }.second
         render()
 
+        fullscreenSummary = menuCard(R.drawable.ic_settings, Pixel.PURPLE_LIGHT, getString(R.string.fullscreen_title), "") { cycleFullscreen() }.second
+        renderFullscreen()
+
         coverSummary = menuCard(R.drawable.ic_settings, Pixel.PINK, getString(R.string.game_settings_artwork), "") { openCover() }.second
         renderCover()
 
@@ -94,6 +97,29 @@ class GameSettingsActivity : PixelPage() {
         stopHardcoreObserver?.invoke()
         stopHardcoreObserver = null
         super.onStop()
+    }
+
+    // GBADuo ES: full screen (the pack's Wide view), kept in the game's settings like the companion's WIDE button.
+    private lateinit var fullscreenSummary: android.widget.TextView
+
+    private fun fullscreenValue() = when (settings.getString(GameSettingsKeys.WIDE)) {
+        GameSettingsKeys.WIDE_ON -> 1
+        GameSettingsKeys.WIDE_EXTRA -> 2
+        else -> 0
+    }
+
+    private fun renderFullscreen() {
+        val name = getString(when (fullscreenValue()) { 1 -> R.string.fullscreen_wide; 2 -> R.string.fullscreen_xl; else -> R.string.fullscreen_off })
+        fullscreenSummary.text = getString(R.string.fullscreen_summary, name)
+    }
+
+    private fun cycleFullscreen() {
+        settings.put(GameSettingsKeys.WIDE, when ((fullscreenValue() + 1) % 3) {
+            1 -> GameSettingsKeys.WIDE_ON
+            2 -> GameSettingsKeys.WIDE_EXTRA
+            else -> null
+        })
+        renderFullscreen()
     }
 
     private fun renderCheats(hardcore: Boolean) {

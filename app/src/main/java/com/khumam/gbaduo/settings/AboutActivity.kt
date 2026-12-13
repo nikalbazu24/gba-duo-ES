@@ -33,7 +33,7 @@ class AboutActivity : PixelPage() {
         super.onCreate(savedInstanceState)
         page(getString(R.string.about_title), hints = listOf("A" to "Abrir", "B" to "Atrás"))
 
-        content.addView(hud(listOf("GBADuo" to "V${BuildConfig.VERSION_NAME}", "Build" to BuildConfig.VERSION_CODE.toString().padStart(3, '0'))),
+        content.addView(hud(listOf("GBADuo ES" to "V${BuildConfig.VERSION_NAME}", "Build" to BuildConfig.VERSION_CODE.toString().padStart(3, '0'))),
             spaced(0, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         dialogBox(getString(R.string.app_name)) {
@@ -45,6 +45,18 @@ class AboutActivity : PixelPage() {
         updateArea = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.addView(updateArea, spaced(24))
         showCheckButton()
+        if (intent.getBooleanExtra(EXTRA_UPDATE_NOW, false)) check(autoDownload = true)
+
+        val autoCheck = button("", Pixel.LAVENDER) {}
+        fun renderAuto() {
+            autoCheck.text = getString(R.string.update_auto_setting, getString(if (com.khumam.gbaduo.update.AutoUpdate.enabled(this)) R.string.scraping_on else R.string.scraping_off))
+        }
+        autoCheck.setOnClickListener {
+            com.khumam.gbaduo.update.AutoUpdate.setEnabled(this, !com.khumam.gbaduo.update.AutoUpdate.enabled(this))
+            renderAuto()
+        }
+        renderAuto()
+        content.addView(autoCheck, spaced(12, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         val source = button(getString(R.string.about_source), Pixel.YELLOW) {
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.github_url)))) }
@@ -78,7 +90,7 @@ class AboutActivity : PixelPage() {
         setTextColor(if (error) Pixel.CORAL else Pixel.ON_INK_SOFT)
     }
 
-    private fun check() {
+    private fun check(autoDownload: Boolean = false) {
         updateArea.removeAllViews()
         updateArea.addView(busyRow(getString(R.string.update_checking)))
         io.execute {
@@ -86,7 +98,7 @@ class AboutActivity : PixelPage() {
             main.post {
                 if (isDestroyed) return@post
                 when (result) {
-                    is UpdateCheck.Available -> showAvailable(result.release)
+                    is UpdateCheck.Available -> if (autoDownload) download(result.release) else showAvailable(result.release)
                     UpdateCheck.UpToDate -> showCheckButton(getString(R.string.update_up_to_date, BuildConfig.VERSION_NAME))
                     is UpdateCheck.Failed -> showCheckButton(getString(R.string.update_failed), error = true)
                 }
@@ -157,7 +169,10 @@ class AboutActivity : PixelPage() {
     private fun android.view.View.findTextView(): android.widget.TextView? =
         (this as? LinearLayout)?.let { row -> (0 until row.childCount).map { row.getChildAt(it) }.filterIsInstance<android.widget.TextView>().firstOrNull() }
 
-    private companion object {
-        const val NOTES_MAX = 600
+    companion object {
+        private const val NOTES_MAX = 600
+
+        /** Open straight into checking and downloading the new version (from the update offer at start). */
+        const val EXTRA_UPDATE_NOW = "update_now"
     }
 }

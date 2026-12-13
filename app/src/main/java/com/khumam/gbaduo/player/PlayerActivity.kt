@@ -227,6 +227,12 @@ class PlayerActivity : Activity() {
     }
 
     /** Wide view off, wide or extra wide for this game (from the companion screen's button), kept in the game's settings. */
+    private fun fullscreenName(mode: WideMode) = when (mode) {
+        WideMode.OFF -> R.string.fullscreen_off
+        WideMode.WIDE -> R.string.fullscreen_wide
+        WideMode.EXTRA -> R.string.fullscreen_xl
+    }
+
     private fun setWide(mode: WideMode, storage: GameStorage) {
         if (mode != WideMode.OFF && !emu.wideAvailable) {
             Toast.makeText(this, R.string.wide_unavailable, Toast.LENGTH_SHORT).show()
@@ -270,6 +276,12 @@ class PlayerActivity : Activity() {
                         onSetTiltShift = { TiltShiftSettings.setDefault(this@PlayerActivity, it); gameView.setTiltShift(it) },
                         onSetIntegerScaling = { ScaleSettings.setInteger(this@PlayerActivity, it); gameView.setIntegerScaling(it) },
                         onQuit = { finish() },
+                        wideLabel = { getString(R.string.fullscreen_label, getString(fullscreenName(emu.wideMode))) },
+                        onCycleWide = {
+                            val next = WideMode.entries[(emu.wideMode.ordinal + 1) % WideMode.entries.size]
+                            setWide(if (emu.wideAvailable) next else WideMode.OFF, storage)
+                            if (!emu.wideAvailable) Toast.makeText(this@PlayerActivity, R.string.wide_unavailable, Toast.LENGTH_LONG).show()
+                        },
                     )
                     val notes = PlayerNotes(findViewById(android.R.id.content) as android.widget.FrameLayout).also { playerNotes = it }
                     hotkeys = HotkeyActions(

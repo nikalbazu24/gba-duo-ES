@@ -130,6 +130,7 @@ class LibraryActivity : Activity() {
         RetroAchievements.init(this) // logs back in with a stored token, if you've logged in before
         com.khumam.gbaduo.report.CrashReport.offerIfPending(this)
         com.khumam.gbaduo.welcome.WelcomeActivity.openIfFirstRun(this, library)
+        if (library.folders.isNotEmpty()) com.khumam.gbaduo.update.AutoUpdate.checkOnStart(this)
         bindViews()
         styleViews()
 

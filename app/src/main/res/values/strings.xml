@@ -104,7 +104,7 @@
     <string name="tilt_label">Desenfoque: %s</string>
     <string name="scale_label_on">Escala entera: sí</string>
     <string name="scale_label_off">Escala entera: no</string>
-    <string name="wide_unavailable">El pack de este juego no tiene vista ancha.</string>
+    <string name="wide_unavailable">Este juego no tiene pantalla completa real: hace falta un pack companion que la permita (como los de Pokémon, Golden Sun o Zelda Minish Cap). Se queda en su tamaño original, sin estirar.</string>
     <string name="companion_pack">Pack companion</string>
     <string name="import_pack">Importar pack…</string>
     <string name="pack_web_get">Descargar de internet…</string>
@@ -552,4 +552,20 @@
     <string name="universal_ach_none">Aquí verás tus logros si inicias sesión en RetroAchievements (Ajustes › RetroAchievements) y el juego tiene logros.</string>
     <string name="universal_ach_count">%1$d / %2$d logros</string>
     <string name="universal_ach_recent">Desbloqueados en esta sesión</string>
+
+    <!-- Pantalla completa -->
+    <string name="fullscreen_label">Pantalla completa: %s</string>
+    <string name="fullscreen_title">Pantalla completa</string>
+    <string name="fullscreen_summary">%s · pinta el mundo real a los costados (solo juegos cuyo pack lo permite)</string>
+    <string name="fullscreen_off">Normal</string>
+    <string name="fullscreen_wide">Ancha</string>
+    <string name="fullscreen_xl">XL</string>
+
+    <!-- Actualizaciones automáticas -->
+    <string name="update_auto_title">Hay una versión nueva: %s</string>
+    <string name="update_auto_message">Se instala encima de la actual y tus partidas se mantienen.</string>
+    <string name="update_auto_go">Actualizar</string>
+    <string name="update_auto_later">Ahora no</string>
+    <string name="update_auto_skip">Saltar esta versión</string>
+    <string name="update_auto_setting">Buscar actualizaciones al abrir: %s</string>
 </resources>

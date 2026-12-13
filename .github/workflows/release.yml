@@ -61,6 +61,7 @@ jobs:
           --tests "com.khumam.gbaduo.companion.CompanionCardsTest"
           --tests "com.khumam.gbaduo.companion.PackManifestTest"
           --tests "com.khumam.gbaduo.companion.PackCatalogTest"
+          --tests "com.khumam.gbaduo.update.*"
 
       - name: Compilar APK
         env:
